@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloom – Cycle Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='22' r='16' fill='%23E4688F'/%3E%3Ccircle cx='78' cy='50' r='16' fill='%23E4688F'/%3E%3Ccircle cx='50' cy='78' r='16' fill='%23E4688F'/%3E%3Ccircle cx='22' cy='50' r='16' fill='%23E4688F'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23F4D58D'/%3E%3C/svg%3E">
+
+<!--
+  BLOOM – PIECE 1
+  Disguised period tracker + hidden entry + PIN lock + duress PIN + bloom animation + quick exit.
+  One file. Double-click it to open it in your browser. No installs.
+
+  Where to change things: open js/app.js and search for these words:
+    DEMO_MODE   -> set to false to hide the demo guide panel
+    DEFAULT_REAL_PIN / DEFAULT_DURESS_PIN -> demo PINs
+    HOLD_MS     -> how long the secret press lasts
+    IDLE_MS     -> automatic exit after no activity
+-->
+
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Icon library (hidden) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-flower" viewBox="0 0 48 48">
+      <g fill="currentColor">
+        <ellipse cx="24" cy="11" rx="6.5" ry="9.5"/>
+        <ellipse cx="24" cy="37" rx="6.5" ry="9.5"/>
+        <ellipse cx="11" cy="24" rx="9.5" ry="6.5"/>
+        <ellipse cx="37" cy="24" rx="9.5" ry="6.5"/>
+        <ellipse cx="14.8" cy="14.8" rx="6.5" ry="9" transform="rotate(-45 14.8 14.8)" opacity=".7"/>
+        <ellipse cx="33.2" cy="33.2" rx="6.5" ry="9" transform="rotate(-45 33.2 33.2)" opacity=".7"/>
+        <ellipse cx="33.2" cy="14.8" rx="9" ry="6.5" transform="rotate(-45 33.2 14.8)" opacity=".7"/>
+        <ellipse cx="14.8" cy="33.2" rx="9" ry="6.5" transform="rotate(-45 14.8 33.2)" opacity=".7"/>
+      </g>
+      <circle cx="24" cy="24" r="5.5" fill="#F4D58D"/>
+    </symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3.5c3.6 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 1.9-5.8 5.5-10z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></g></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 5l7 7-7 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></g></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6.5M9 15.5h6.5"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+
+  <!-- Demo guide: set DEMO_MODE=false in the script to remove -->
+  <aside class="demo-panel" id="demoPanel" hidden>
+    <h2>Demo guide</h2>
+    <p>For teammates and judges only. The real app shows no hints.</p>
+    <ol>
+      <li>Press and hold the <b>flower</b> at the top of the tracker for 1 second.</li>
+      <li>Type <code>1234</code>. The flower blooms into the safe space.</li>
+      <li>Type <code>0000</code> instead. A harmless decoy journal opens (the duress PIN).</li>
+      <li>In the safe space, press <b>Exit now</b>, press <b>Esc</b> twice, or switch tabs. The app returns to the tracker.</li>
+    </ol>
+    <div class="demo-actions">
+      <button id="demoReset">Reset demo data</button>
+      <button id="demoHide">Hide guide</button>
+    </div>
+  </aside>
+
+  <main class="phone" id="phone">
+
+    <!-- ===== Tracker: what everyone sees ===== -->
+    <section class="screen active" id="screen-tracker" aria-label="Cycle tracker">
+      <header class="t-head">
+        <button id="logo" aria-label="Bloom home"><svg><use href="#i-flower"/></svg></button>
+        <div class="t-title">Bloom<small>Cycle tracker</small></div>
+      </header>
+
+      <div class="views">
+        <div class="view active" id="view-today">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 180 180" aria-hidden="true">
+              <circle class="ring-bg" cx="90" cy="90" r="74"/>
+              <circle class="ring-fg" id="ring-fg" cx="90" cy="90" r="74"/>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-num" id="ring-num">–</div>
+              <div class="ring-label" id="ring-label">Log a period to start</div>
+            </div>
+          </div>
+          <p class="sub" id="today-sub"></p>
+          <button class="primary" id="log-today">Log period today</button>
+
+          <h2>How are you feeling?</h2>
+          <div class="chips" id="chips"></div>
+          <p class="tip" id="tip"></p>
+        </div>
+
+        <div class="view" id="view-cal">
+          <div class="cal-head">
+            <button class="cal-nav" id="cal-prev" aria-label="Previous month"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+            <h2 id="cal-title"></h2>
+            <button class="cal-nav" id="cal-next" aria-label="Next month"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+          </div>
+          <div class="cal-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="legend">
+            <span><i style="background:var(--rose)"></i>Period</span>
+            <span><i style="background:var(--blush)"></i>Expected</span>
+            <span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>Today</span>
+          </div>
+          <p class="tip">Tap a day to add or remove it from your period log.</p>
+        </div>
+
+        <div class="view" id="view-insights">
+          <div class="stats" id="stats"></div>
+          <h2>Recent cycle lengths</h2>
+          <div id="bars"></div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <button data-view="today" aria-current="page"><svg><use href="#i-today"/></svg>Today</button>
+        <button data-view="cal"><svg><use href="#i-cal"/></svg>Calendar</button>
+        <button data-view="insights"><svg><use href="#i-chart"/></svg>Insights</button>
+      </nav>
+    </section>
+
+    <!-- ===== PIN lock ===== -->
+    <section class="screen lock" id="screen-lock" aria-label="Private journal lock">
+      <div class="lock-top">
+        <svg><use href="#i-flower"/></svg>
+        <h1>Private journal</h1>
+        <p>Enter your PIN to open your notes.</p>
+      </div>
+      <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+      <p id="lock-msg" role="status"></p>
+      <div class="pad" id="pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button class="txt" data-k="cancel">Cancel</button>
+        <button data-k="0">0</button>
+        <button class="txt" data-k="del" aria-label="Delete"><svg><use href="#i-back"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ===== Decoy journal (duress PIN) ===== -->
+    <section class="screen" id="screen-journal" aria-label="Private journal">
+      <div class="journal-head"><h1>Private journal</h1><button id="journal-lock">Lock</button></div>
+      <div class="entries" id="entries"></div>
+    </section>
+
+    <!-- ===== Safe space ===== -->
+    <section class="screen safe" id="screen-safe" aria-label="Safe space">
+      <div class="s-head">
+        <div>
+          <h1>You’re safe here</h1>
+          <p>Only you can see this space.</p>
+        </div>
+        <button class="exit" id="exit-now"><svg><use href="#i-x"/></svg>Exit now</button>
+      </div>
+      <div class="s-body">
+        <div class="cards">
+          <button class="card" data-soon="Talk to the guide" data-open="guide"><svg><use href="#i-chat"/></svg><b>Talk to the guide</b><span>Ask about your options, in your language.</span></button>
+          <button class="card" data-soon="My vault" data-open="vault"><svg><use href="#i-vault"/></svg><b>My vault</b><span>Keep photos and notes safe and hidden.</span></button>
+          <button class="card" data-soon="My case" data-open="case"><svg><use href="#i-case"/></svg><b>My case</b><span>Tell your story once. See where it stands.</span></button>
+          <button class="card" data-soon="Find help nearby" data-open="find"><svg><use href="#i-pin"/></svg><b>Find help nearby</b><span>Clinics, legal aid, shelters, counselors.</span></button>
+          <button class="card" data-soon="Urgent care timer" data-open="timer"><svg><use href="#i-clock"/></svg><b>Urgent care timer</b><span>Hours left for emergency medicine.</span></button>
+          <button class="card" data-soon="Safe contact settings" data-open="contact"><svg><use href="#i-chat"/></svg><b>How we contact you</b><span>Choose when and how advisers reach you.</span></button>
+          <button class="card wide" data-soon="Emergency alert" data-open="emergency">
+            <svg><use href="#i-alert"/></svg>
+            <div><b>Emergency</b><span>Hold to send your location to people you trust.</span></div>
+          </button>
+        </div>
+        <div class="s-foot">
+          <span>Press Esc twice to leave fast.</span>
+          <button class="linkbtn" id="open-settings">Security settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Security settings (inside safe space) ===== -->
+    <section class="screen safe" id="screen-settings" aria-label="Security settings">
+      <div class="s-head">
+        <div>
+          <button class="back" id="settings-back"><svg width="18" height="18"><use href="#i-left"/></svg>Back</button>
+          <h1>Security settings</h1>
+        </div>
+        <button class="exit" id="exit-now-2"><svg><use href="#i-x"/></svg>Exit now</button>
+      </div>
+      <div class="s-body">
+        <div class="form">
+          <label>Your PIN
+            <small>Opens your safe space.</small>
+            <input id="new-real" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+          </label>
+          <label>Decoy PIN
+            <small>If someone forces you to open the app, this PIN shows a harmless journal instead.</small>
+            <input id="new-duress" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+          </label>
+          <button class="btn-night" id="save-pins">Save PINs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Bloom transition ===== -->
+    <div id="bloom" aria-hidden="true">
+      <svg viewBox="0 0 200 200" id="bloom-svg"><g class="whole" id="bloom-petals"></g></svg>
+      <p>You’re safe here</p>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/pieces.js"></script>
+</body>
+</html>
