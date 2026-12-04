@@ -111,11 +111,10 @@ bloom/
 
 | Name | Role | Area |
 |---|---|---|
-| beti | Frontend lead | Survivor app |
-| beti | Backend lead | API and database |
-| beti | Security | Vault and encryption |
-| beti | AI and content | AI guide, translations |
-| beti | UI/UX and dashboard | Design, staff dashboard, demo |
+| betelhem solomon | Frontend lead | Survivor app |
+| betelhem sefiw | Backend lead | API and database |
+| bontu bekele | Security | Vault and encryption |
+| betelhem nurlachew and bethelhem hailu | AI and content | AI guide, translations |
 
 ## ⚠️ Limitations (Honest Notes)
 
