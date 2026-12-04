@@ -1,7 +1,10 @@
 """Bloom FastAPI application entry point."""
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.routers import ai, cases, emergency, referrals, services, vault
@@ -31,3 +34,8 @@ def health_check() -> dict[str, str]:
     """Connectivity check (SRS step two)."""
     return {"status": "ok", "service": settings.app_name,
             "storage": "supabase" if settings.use_supabase else "memory"}
+
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "Frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
