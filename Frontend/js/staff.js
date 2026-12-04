@@ -14,6 +14,12 @@ const st = document.createElement('style');
 st.textContent = '#staff{width:350px;max-height:min(820px,calc(100dvh - 48px));overflow:auto}#staff h3{font-family:var(--serif);font-size:16px;margin:16px 0 4px}.st-card{background:var(--paper);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}.st-card small{display:block;color:var(--muted);font-size:12.5px}.st-steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.st-steps button{padding:8px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px}.st-steps button.on{background:var(--berry);border-color:var(--berry);color:#fff}#staff textarea,#staff select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:14px;margin-top:8px;background:#fff}#staff .st-btn{margin-top:8px;padding:9px 13px;border-radius:10px;background:var(--berry);color:#fff;font-size:13.5px;font-weight:600}#staff .st-btn:disabled{opacity:.45;cursor:not-allowed}#staff label.row{display:flex;gap:8px;align-items:center;margin-top:8px}';
 document.head.appendChild(st);
 
+const SAMPLE = [{ step: 1 }, { step: 0 }, { step: 2 }];
+function counts(c) {
+  const all = SAMPLE.concat(c ? [{ step: c.step }] : []), n = [0, 0, 0];
+  all.forEach(x => n[x.step]++);
+  return '<div class="st-steps">' + STEPS.map((s, i) => '<span class="st-card" style="margin:0;flex:1;text-align:center"><b>' + n[i] + '</b><small>' + s + '</small></span>').join('') + '</div><small style="color:var(--muted);font-size:12.5px">' + all.length + ' cases in this office. Three are sample cases for the demo.</small>';
+}
 let box = null, draft = '', last = '';
 
 function render(force) {
@@ -23,12 +29,12 @@ function render(force) {
   if (!force && key === last) return;
   last = key;
   const paused = !!(ct && ct.pause);
-  let h = '<h2>Staff view</h2><p>What a case manager sees. Demo only. The story stays locked, and no name is stored.</p>';
+  let h = '<h2>Staff view</h2><p>What a case manager sees. Demo only. The story stays locked, and no name is stored.</p>' + counts(c);
   if (!c) {
     h += '<div class="st-card">No case yet. In the app, open <b>My case</b> and create one.</div>';
   } else {
     h += '<div class="st-card"><b>' + esc(c.id) + '</b><small>Created ' + fmt(c.ts) + '</small>' +
-      '<small>May see this case: ' + c.svc.map(esc).join(', ') + '</small>' +
+      '<small>May see this case: ' + (c.svc.length ? c.svc.map(esc).join(', ') : 'nobody (she paused sharing)') + '</small>' +
       '<small>Contact rule (set by her): ' + esc(window.contactText ? window.contactText() : c.how) + '</small></div>' +
       '<h3>Where it stands</h3><div class="st-steps">' + STEPS.map((s, i) => '<button data-step="' + i + '" class="' + (i <= c.step ? 'on' : '') + '">' + s + '</button>').join('') + '</div>' +
       '<h3>Support</h3><label class="row"><input type="checkbox" id="st-fund"' + (c.funded ? ' checked' : '') + '>Costs covered by the donor fund</label>' +
