@@ -1,0 +1,22 @@
+{
+  "name": "bloom-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Bloom - a discreet survivor-support and reporting frontend, presented as a cycle tracker.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.8"
+  }
+}
