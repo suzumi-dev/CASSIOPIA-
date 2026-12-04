@@ -124,10 +124,9 @@ function caseScreen() {
     '<div class="item"><small style="margin:0">Case number</small><b style="font-size:24px;letter-spacing:.06em">' + c.id + '</b><small>Created ' + fmt(c.ts) + '</small></div>' +
     '<div class="item"><small style="margin:0">Can see your case</small>' + c.svc.map(esc).join(', ') + '<small>Contact: ' + esc(c.how) + '</small></div>' +
     '<label class="p-lab">Where it stands</label>' + STEPS.map((s, i) => '<div class="step' + (i <= c.step ? ' on' : '') + '"><u></u>' + s + '</div>').join('') +
-    (c.funded ? '<div class="item"><span class="pill">Costs covered</span><small>A donor fund pays for your services.</small></div>' : '') + (c.msgs && c.msgs.length ? '<label class="p-lab">Messages from your case manager</label>' + c.msgs.map(m => '<div class="item">' + esc(m.t) + '<small>' + fmt(m.ts) + '</small></div>').join('') : '') + '<p class="note">Your story is locked with your PIN. Advisers only see it through the services you chose, and you never retell it.</p>' +
-    '<div class="p-row"><button class="p-btn alt" id="c-demo">Demo: staff updates the case</button><button class="p-btn alt" id="c-reset">Start over</button></div>');
-  $('#c-demo', b).onclick = () => { if (c.step < STEPS.length - 1) { c.step++; put('bloom_case', c); caseScreen(); toast('Demo: ' + STEPS[c.step]); } else toast('Every step is complete.'); };
-  $('#c-reset', b).onclick = () => askPin('Enter your PIN to remove this case from the demo.', () => { localStorage.removeItem('bloom_case'); caseScreen(); });
+    (c.funded ? '<div class="item"><span class="pill">Costs covered</span><small>A donor fund pays for your services.</small></div>' : '') + (c.job ? '<div class="item"><span class="pill">Work</span> ' + esc(c.job) + '<small>A partner employer offers an introduction. You decide.</small></div>' : '') + (c.msgs && c.msgs.length ? '<label class="p-lab">Messages from your case manager</label>' + c.msgs.map(m => '<div class="item">' + esc(m.t) + '<small>' + fmt(m.ts) + '</small></div>').join('') : '') + '<p class="note">Your story is locked with your PIN. Advisers only see it through the services you chose, and you never retell it.</p>' +
+    '<div class="p-row"><button class="p-btn alt" id="c-reset">Remove my case</button></div>');
+  $('#c-reset', b).onclick = () => askPin('Enter your PIN to remove your case from this app.', () => { localStorage.removeItem('bloom_case'); caseScreen(); });
 }
 
 /* ---------- Piece 4: Urgent care timer ---------- */
