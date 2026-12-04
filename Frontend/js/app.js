@@ -401,7 +401,7 @@ function resetIdle() { clearTimeout(idleTimer); if (inSafe()) idleTimer = setTim
 
 function quickExit() {
   window.bloomPin = null;
-  $$('.modal').forEach(m => m.remove());
+  $$('.modal, .proof').forEach(m => m.remove());
   clearTimeout(idleTimer);
   bloomTimers.forEach(clearTimeout); bloomTimers = [];
   bloomEl.classList.remove('show', 'play', 'out');
